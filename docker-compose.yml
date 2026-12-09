@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: grc_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-grc_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-grc_local_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-grc_auditor}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - grc_postgres_data:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-grc_admin} -d ${POSTGRES_DB:-grc_auditor}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  opa:
+    image: openpolicyagent/opa:latest
+    container_name: grc_opa
+    restart: unless-stopped
+    command:
+      - "run"
+      - "--server"
+      - "--addr"
+      - ":8181"
+      - "/policies"
+    ports:
+      - "${OPA_PORT:-8181}:8181"
+    volumes:
+      - ./policies:/policies:ro
+    mem_limit: 256m
+
+volumes:
+  grc_postgres_data:

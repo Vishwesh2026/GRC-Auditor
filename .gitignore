@@ -1,0 +1,14 @@
+# Environment Configuration
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+Thumbs.db
